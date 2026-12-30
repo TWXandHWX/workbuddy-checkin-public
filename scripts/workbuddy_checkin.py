@@ -522,7 +522,15 @@ def notify_via_serverchan(sendkey, title, content):
     req.add_header("User-Agent", "WorkBuddy-Checkin-Script/2.1")
     req.add_header("Content-Type", "application/x-www-form-urlencoded")
     with urllib.request.urlopen(req, timeout=10) as resp:
-        return resp.status, resp.read().decode("utf-8", "replace")
+        body = resp.read().decode("utf-8", "replace")
+    try:
+        data = json.loads(body)
+        code = data.get("code")
+        if code not in (0, "0", 200, None):
+            raise RuntimeError("Server酱业务返回 code=%s msg=%s" % (code, data.get("message")))
+    except (ValueError, TypeError):
+        pass
+    return resp.status, body
 
 
 def _dispatch_channels(cfg, title, content):
