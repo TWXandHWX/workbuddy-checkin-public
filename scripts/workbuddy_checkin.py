@@ -481,7 +481,15 @@ def notify_via_pushplus(token, title, content):
     url = "https://www.pushplus.plus/send"
     payload = {"token": token, "title": title,
                "content": content, "template": "markdown"}
-    return _http_post_json(url, payload)
+    st, resp = _http_post_json(url, payload)
+    try:
+        data = json.loads(resp)
+        code = data.get("code")
+        if code not in (200, None):
+            raise RuntimeError("PushPlus 业务返回 code=%s msg=%s" % (code, data.get("msg")))
+    except (ValueError, TypeError):
+        pass
+    return st, resp
 
 
 def notify_via_bark(bark_url, title, content):

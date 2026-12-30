@@ -165,17 +165,23 @@ def _send_notification(safe_res, check_only):
     cfg = wb_ci.load_notify_config()
     if not cfg:
         return
+
+    def _push(title, body):
+        # 上游此处的 dispatch_notify 并不存在，实际分发函数为 _dispatch_channels
+        results = wb_ci._dispatch_channels(cfg, title, body)
+        print("推送结果：%s" % (", ".join(results) if results else "（无通道响应）"))
+
     ok = bool(safe_res.get("ok"))
     needs_att = bool(safe_res.get("needs_attention"))
     report = safe_res.get("report") or ""
     if not ok or needs_att:
         title = "⚠️ WorkBuddy 云端自动领积分异常"
         body = f"### ⚠️ WorkBuddy 云端自动领积分异常\n\n{report}\n"
-        wb_ci.dispatch_notify(cfg, title, body)
+        _push(title, body)
     elif cfg.get("success_notify"):
         title = "✅ WorkBuddy 签到与小熊旅行已执行"
         body = f"### ✅ WorkBuddy 云端满血战报\n\n{report}\n"
-        wb_ci.dispatch_notify(cfg, title, body)
+        _push(title, body)
 
 
 def main():
